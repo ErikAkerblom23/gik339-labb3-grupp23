@@ -33,12 +33,22 @@ const tasks = []; // ändra inte namnet på denna variabel
  * Servern ska köras på porten lagrad i den *befintliga* variabeln PORT
  * Konfigurera servern så att den kan ta emot data i JSON-format.
  * Skriv din kod här nedanför: ** */
+const express = require("express");
+const server = express();
+server.use(express.json());
+server.listen(PORT, () => {
+  console.log("Serven körs på port 3000");
+});
+
 
 /* ** Uppgift 2:
  * Skapa endpointen GET /tasks.
  * Svaret ska bestå av hela tasks-arrayen, dvs. *alla* tasks.
  *
  * Skriv din kod här nedanför: ** */
+server.get('/tasks', (req, res) => {
+  res.send(tasks);
+})
 
 /* ** Uppgift 3:
  * Skapa endpointen POST /tasks. Den ska simulera att en ny uppgift (task) skapas,
@@ -52,6 +62,22 @@ const tasks = []; // ändra inte namnet på denna variabel
  * Annars ska servern svara med den skapade uppgiften och en statuskod som visar att något har skapats.
  *
  * Skriv din kod här nedanför: ** */
+server.post('/tasks', (req, res) => {
+  console.log(req.body);
+  const indata = req.body;
+  if (!indata.title)
+  {
+    return res.status(422).send("title behövs")
+  }  
+  const newTask = {
+    id: nextId(),
+    title: indata.title,
+    dueDate: indata.dueDate,
+    done: false
+  }
+  tasks.push(newTask);
+  return res.status(201).json(newTask);
+})
 
 /* ** Uppgift 4:
  * Skapa en GET-endpoint för att hämta *en* task.
@@ -59,3 +85,18 @@ const tasks = []; // ändra inte namnet på denna variabel
  * Servern ska svara med den task som hittas, eller med en lämplig felkod om ingen task med det id:t finns.
  *
  * Skriv din kod här nedanför: ** */
+server.get('/tasks/:id', (req, res) => {
+  const id = req.params.id;
+  console.log(id);
+  const task = tasks.find(t => t.id === id)
+  if (!task)
+  {
+    console.log(404, "hittade ingen post");
+    return res.status(404).send("hittade ingen post");
+  }
+  else
+  {
+    console.log(task);
+     return res.status(200).json(task);
+  }
+})
